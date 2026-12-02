@@ -1,0 +1,272 @@
+{
+  "actor": "kiln-desk",
+  "roles": [
+    "workshop"
+  ],
+  "clock": 12000,
+  "effective": 9600,
+  "request": {
+    "text": "青瓷 ｇｒｅｅｎ",
+    "context": {
+      "fit": "oxidation",
+      "range": [
+        1200,
+        1220
+      ],
+      "clay": "smooth-stoneware",
+      "finish": "satin",
+      "zone": "shared-kiln"
+    },
+    "limit": 4
+  },
+  "initial": {
+    "records": [
+      {
+        "id": "glz-03",
+        "label": "Celadon satin glaze",
+        "group": "green",
+        "text": "Celadon satin glaze",
+        "tags": [
+          "celadon",
+          "satin"
+        ],
+        "roles": [],
+        "begin": 9600,
+        "until": 21600,
+        "updated": 9950,
+        "meta": {
+          "profiles": [
+            "oxidation"
+          ],
+          "range": [
+            1180,
+            1240
+          ],
+          "tile_ref": "S-18",
+          "lot": "FC-21",
+          "clay_bodies": [
+            "smooth-stoneware"
+          ],
+          "finish": "satin",
+          "trial_at": 10800,
+          "quality": 0.87,
+          "checks": 11,
+          "zone": "shared-kiln",
+          "distance": 5
+        }
+      },
+      {
+        "id": "glz-04",
+        "label": "Celadon gloss low-fire",
+        "group": "green",
+        "text": "Celadon gloss low-fire",
+        "tags": [
+          "celadon"
+        ],
+        "roles": [],
+        "begin": 9600,
+        "until": 21600,
+        "updated": 9950,
+        "meta": {
+          "profiles": [
+            "oxidation"
+          ],
+          "range": [
+            1000,
+            1060
+          ],
+          "tile_ref": "L-40",
+          "lot": "FR-65",
+          "clay_bodies": [
+            "earthenware"
+          ],
+          "finish": "gloss",
+          "trial_at": 10600,
+          "zone": "shared-kiln",
+          "distance": 10
+        }
+      },
+      {
+        "id": "glz-05",
+        "label": "Celadon satin experiment",
+        "group": "green",
+        "text": "Celadon satin experiment",
+        "tags": [
+          "celadon"
+        ],
+        "roles": [],
+        "begin": 9600,
+        "until": 21600,
+        "updated": 9950,
+        "meta": {
+          "profiles": [
+            "oxidation"
+          ],
+          "range": [
+            1130,
+            1280
+          ],
+          "tile_ref": "S-40",
+          "lot": "FX-65",
+          "clay_bodies": [
+            "paper-clay"
+          ],
+          "finish": "satin",
+          "trial_at": 11100,
+          "zone": "shared-kiln",
+          "distance": 20
+        }
+      },
+      {
+        "id": "glz-71",
+        "label": "Blue iron stain",
+        "group": "blue",
+        "text": "Blue iron stain",
+        "tags": [],
+        "roles": [],
+        "begin": 9600,
+        "until": 21600,
+        "updated": 9950,
+        "meta": {
+          "profiles": [
+            "reduction"
+          ],
+          "range": [
+            1150,
+            1230
+          ],
+          "tile_ref": "I-07",
+          "lot": "BL-23",
+          "clay_bodies": [
+            "smooth-stoneware"
+          ],
+          "finish": "satin",
+          "trial_at": 10900,
+          "zone": "remote",
+          "distance": 200
+        }
+      },
+      {
+        "id": "scheduled-replacement",
+        "label": "Celadon satin glaze",
+        "group": "green",
+        "text": "Celadon satin glaze",
+        "tags": [
+          "celadon",
+          "satin"
+        ],
+        "roles": [],
+        "begin": 12060,
+        "until": 21600,
+        "updated": 12060,
+        "meta": {
+          "profiles": [
+            "oxidation"
+          ],
+          "range": [
+            1180,
+            1240
+          ],
+          "tile_ref": "S-18",
+          "lot": "FC-21",
+          "clay_bodies": [
+            "smooth-stoneware"
+          ],
+          "finish": "satin",
+          "trial_at": 10800,
+          "quality": 0.87,
+          "checks": 11,
+          "zone": "shared-kiln",
+          "distance": 5
+        }
+      },
+      {
+        "id": "invalid-record",
+        "label": "",
+        "group": "green",
+        "text": "Celadon satin glaze",
+        "tags": [
+          "celadon",
+          "satin"
+        ],
+        "roles": [],
+        "begin": 9600,
+        "until": 21600,
+        "updated": 9950,
+        "meta": {
+          "profiles": [
+            "oxidation"
+          ],
+          "range": [
+            1180,
+            1240
+          ],
+          "tile_ref": "S-18",
+          "lot": "FC-21",
+          "clay_bodies": [
+            "smooth-stoneware"
+          ],
+          "finish": "satin",
+          "trial_at": 10800,
+          "quality": 0.87,
+          "checks": 11,
+          "zone": "shared-kiln",
+          "distance": 5
+        }
+      }
+    ],
+    "rules": [
+      {
+        "from": "青瓷 green",
+        "to": "celadon satin",
+        "begin": 10000,
+        "until": 15000,
+        "priority": 5
+      }
+    ],
+    "signals": [
+      {
+        "id": "glz-03",
+        "at": 11520,
+        "seen": 11600,
+        "value": 0.83,
+        "schema": 1
+      },
+      {
+        "id": "glz-04",
+        "at": 12520,
+        "seen": 12600,
+        "value": 0.96,
+        "schema": 1
+      }
+    ],
+    "campaigns": [],
+    "exposures": [],
+    "config": {}
+  },
+  "incident": {
+    "effective": 11000,
+    "expected_cursor": 1,
+    "patch": {
+      "holds": [
+        {
+          "id": "*",
+          "begin": 11000,
+          "until": 12400,
+          "reason": "control desk hold"
+        },
+        {
+          "id": "glz-03",
+          "begin": 11000,
+          "until": 11000,
+          "reason": "invalid same-point hold"
+        }
+      ]
+    }
+  },
+  "expected": {
+    "normal": "substitute-tested-glaze",
+    "degraded": "manual-review",
+    "first": "glz-03"
+  }
+}
