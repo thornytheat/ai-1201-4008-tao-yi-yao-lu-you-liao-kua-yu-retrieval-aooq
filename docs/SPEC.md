@@ -22,3 +22,22 @@
 `OPERATOR_KEY` 提供运营密钥。`READER_KEYS` 为 JSON 对象，键是读取密钥，值形如 `{"id":"reader-01","roles":["membership"]}`。
 `--sample` 会加载演示角色和固定时钟，供本机操作。服务接收最大 512 KB 的请求体。持久化文件启用 SQLite WAL。
 具体的档案字段、查询、变更与业务状态可以查看本工程自带的数据文件。
+
+## 同炉试烧单
+
+`POST /kiln-orders`（`POST /trial-orders` 为同一实现的别名）接收一份委托对象，凭证要求与 `POST /substitute` 相同：任意有效 Bearer 密钥即可调用，请求体中的角色字段不参与授权；非运营角色回放历史 `at` 会得到 400。
+
+请求字段：
+
+- `commission`（或 `commission_id`/`order_id`）为委托号；`at` 为 UTC Unix 秒，默认取服务时钟。
+- `policy`：`max-load`（默认）由系统选定本炉温度与试片组合，枚举温区与温域端点及惯用温候选，先最大化可同炉的釉款数（固定片数下按片数升序配载），再最小化相对惯用窑温的偏离；`exact` 要求来单全部釉款共用同一温度，不可行即整单拒绝。
+- `kiln`：`zones` 为闭区间 `[low, high]` 列表（也接受单个 `[low, high]`）；`capacity` 为本炉空位数（片数上限，正整数）；`usual` 为惯用窑温（可选）。字段也接受 `temperature_zones`、`empty_slots`、`usual_temperature` 及中文别名。
+- `items`：`[{glaze, pieces}]`，`glaze` 对应当前发布且对调用者可见的档案记录 `id`，`pieces` 为该款照来单备料的片数（正整数）；纯字符串项按 1 片处理；同一釉号重复出现时合并片数。
+- `stock`：可选批号库存，`{lot: count}` 或 `[{batch, stock}]`；仅在批号尚不存在时写入。档案 `meta.trial_stock` 与隐式默认 100 作为后备初始库存。
+
+回执 `status` 为 `issued` 或 `rejected`，并带 `issued` 布尔。签发回执包含：`temperature`、`temperature_basis`（`usual`/`nearest-usual`/`boundary-optimum`/`intersection-midpoint`）、`adjustment`、`zones`/`zone`、`capacity`/`slots_used`/`slots_free`、`lines`（每款 `glaze`、`label`、`pieces`、`batch`、`tile_ref`、`measured_range`、`thermal_headroom_low/high`）、`omitted`（未入选行及原因码）、`tradeoff`（惯用温与最优温的款数、温差对比）、`candidate_evidence`（各候选温度的覆盖与配载证据）、`usual_load`、`cursor`/`generation`/`edition_digest`、`receipt` 与 `audit`/`audit_state`。
+
+拒绝原因码包括 `unknown-glaze`、`range-uncertified`、`invalid-measured-range`、`line-exceeds-capacity`、`kiln-capacity-exceeded`、`no-common-temperature`、`no-feasible-temperature`、`no-eligible-glaze`、`temperature-not-covered`、`capacity-packed-out`、`batch-inventory-exhausted`。库存竞争失败的拒绝回执带 `shortage`（批号、请求数、库存、已签数、可用数）与 `attempted_lines`，且不产生任何批号预留。
+
+并发与幂等：批号库存保存在同一 SQLite 文件的 `kiln_batch_stock(stock, issued)` 表；每次签发在单个 `BEGIN IMMEDIATE` 事务内对每个批号执行条件更新 `issued = issued + ? WHERE batch = ? AND issued + ? <= stock`，影响行数不为 1 即回滚并返回 `batch-inventory-exhausted`，因此两张同时提交的委托签出总数不会超过该批库存。回执令牌为 `fingerprint([actor 身份, cursor, at, 规范化请求])`；相同令牌的重复提交直接回放已存回执，不会重复预留。
+

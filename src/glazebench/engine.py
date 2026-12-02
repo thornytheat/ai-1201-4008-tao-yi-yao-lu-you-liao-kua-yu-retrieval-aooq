@@ -10,11 +10,15 @@ from .pigment_channels import service as recall
 from .firing_match import service as gate
 from .glaze_order import service as order
 from .tile_trial import service as dispatch
+from .kiln_order.inventory import KilnOrderBook
+from .kiln_order.service import catalog_from_frame as kiln_catalog
+from .kiln_order.service import decide as kiln_decide
 
 
 class FiringDesk:
     def __init__(self, storage, clock=None):
         self.store = TileRegister(storage)
+        self.kiln_book = KilnOrderBook(self.store.database)
         self.clock = clock or (lambda: int(time.time()))
 
     def publish(self, envelope):
@@ -84,6 +88,23 @@ class FiringDesk:
         fixed.clock = lambda: point
         replies = [fixed.decide(request, actor) for request in submitted]
         return {'results':replies,'reconciliation':dispatch.replay_summary(replies)}
+
+    def issue_kiln_order(self, raw, actor):
+        """Plan and sign a same-kiln trial commission (同炉试烧单).
+
+        Glaze references are resolved against the visible, live release at the
+        request as-of time; the atomic batch stock book lives in the same
+        SQLite file as the decision register.
+        """
+        object_value(raw, 'kiln order request')
+        now = self.clock()
+        at = integer(raw.get('at', now), 'as-of time', 0, 2**52)
+        if not actor.operator and at != now:
+            raise InputError('only operators can replay a historical or future view')
+        frame, _head = self.store.frame(at)
+        catalog, unavailable = kiln_catalog(frame, actor, at)
+        return kiln_decide(raw, self.kiln_book, catalog, actor=actor,
+                           revision=frame.recipe_revision, now=at, unavailable=unavailable)
 
     def diagnostics(self, raw, actor):
         if not actor.operator:

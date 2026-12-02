@@ -1,0 +1,70 @@
+{
+  "description": "同炉试烧单演示档案：惯用窑温优先、偏开提款数、超容量拒绝签发、两张委托并发领取同批库存。",
+  "clock": 12000,
+  "tiles": [
+    {"id": "H-1", "label": "高火青瓷（惯用温域）", "range": [1150, 1250], "lot": "LOT-H", "tile_ref": "S-H1", "trial_stock": 100},
+    {"id": "H-2", "label": "高火蓝釉（惯用温域）", "range": [1180, 1220], "lot": "LOT-H2", "tile_ref": "I-H2", "trial_stock": 100},
+    {"id": "L-1", "label": "低温灰釉", "range": [1000, 1080], "lot": "LOT-L", "tile_ref": "L-L1", "trial_stock": 100},
+    {"id": "L-2", "label": "低温铁锈釉", "range": [1040, 1100], "lot": "LOT-L", "tile_ref": "L-L2", "trial_stock": 100},
+    {"id": "L-3", "label": "中低温青瓷", "range": [1060, 1120], "lot": "LOT-L", "tile_ref": "S-L3", "trial_stock": 100},
+    {"id": "SHARED", "label": "共用批次试片", "range": [1100, 1300], "lot": "BATCH-SHARED", "tile_ref": "T-SH", "trial_stock": 10}
+  ],
+  "concurrent_groups": [
+    ["DEMO-CONC-A", "DEMO-CONC-B"]
+  ],
+  "commissions": [
+    {
+      "commission": "DEMO-USUAL",
+      "at": 12000,
+      "kiln": {"zones": [[900, 1300]], "capacity": 10, "usual": 1200},
+      "policy": "max-load",
+      "items": [
+        {"glaze": "H-1", "pieces": 1},
+        {"glaze": "H-2", "pieces": 1}
+      ]
+    },
+    {
+      "commission": "DEMO-DEVIATE",
+      "at": 12000,
+      "kiln": {"zones": [[900, 1300]], "capacity": 10, "usual": 1200},
+      "policy": "max-load",
+      "items": [
+        {"glaze": "H-1", "pieces": 1},
+        {"glaze": "H-2", "pieces": 1},
+        {"glaze": "L-1", "pieces": 1},
+        {"glaze": "L-2", "pieces": 1},
+        {"glaze": "L-3", "pieces": 1}
+      ]
+    },
+    {
+      "commission": "DEMO-OVER-CAP",
+      "at": 12000,
+      "kiln": {"zones": [[1100, 1300]], "capacity": 3, "usual": 1200},
+      "policy": "exact",
+      "items": [
+        {"glaze": "H-1", "pieces": 2},
+        {"glaze": "H-2", "pieces": 2}
+      ]
+    },
+    {
+      "commission": "DEMO-CONC-A",
+      "at": 12000,
+      "kiln": {"zones": [[1100, 1300]], "capacity": 10, "usual": 1200},
+      "policy": "exact",
+      "stock": {"BATCH-SHARED": 10},
+      "items": [
+        {"glaze": "SHARED", "pieces": 6}
+      ]
+    },
+    {
+      "commission": "DEMO-CONC-B",
+      "at": 12000,
+      "kiln": {"zones": [[1100, 1300]], "capacity": 10, "usual": 1200},
+      "policy": "exact",
+      "stock": {"BATCH-SHARED": 10},
+      "items": [
+        {"glaze": "SHARED", "pieces": 6}
+      ]
+    }
+  ]
+}

@@ -7,9 +7,11 @@ import sys
 
 from .domain import FiringOperator, InputError
 from .engine import FiringDesk, fixture_at, sample_actor
+from .kiln_order.demo import run_kiln_demo
 
 
 SAMPLE = 'sample_data/glaze_specs.json'
+KILN_SAMPLE = 'sample_data/kiln_orders_demo.json'
 
 
 def read(path):
@@ -42,7 +44,9 @@ def options():
     action = cli.add_subparsers(dest='command',required=True)
     for command in ('seed','demo'):
         action.add_parser(command).add_argument('--sample',default=SAMPLE)
-    for command in ('substitute','inspect','batch','publish','rollback'):
+    kiln_demo = action.add_parser('kiln-demo', help='run the same-kiln order narrative demo')
+    kiln_demo.add_argument('--sample',default=KILN_SAMPLE)
+    for command in ('substitute','inspect','batch','publish','rollback','kiln-order'):
         action.add_parser(command).add_argument('input',help='JSON file or - for standard input')
     action.add_parser('versions')
     return cli
@@ -51,6 +55,8 @@ def options():
 def execute(args):
     if args.command=='demo':
         return human_demo(fixture_at(args.sample))
+    if args.command=='kiln-demo':
+        return run_kiln_demo(args.sample)
     engine = FiringDesk(args.db)
     actor = FiringOperator(args.actor,frozenset(args.role),True)
     if args.command == 'seed':
@@ -60,7 +66,8 @@ def execute(args):
     body = read(args.input)
     paths = {'substitute':lambda:engine.decide(body,actor),'inspect':lambda:engine.diagnostics(body,actor),
              'batch':lambda:engine.batch(body,actor),'publish':lambda:engine.publish(body),
-             'rollback':lambda:engine.rollback(body)}
+             'rollback':lambda:engine.rollback(body),
+             'kiln-order':lambda:engine.issue_kiln_order(body,actor)}
     return paths[args.command]()
 
 
